@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康旅行有我在 - 智慧行程助手</title>
+    <!-- 引入 Font Awesome 圖標庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 可愛風配色與字體 */
+        :root {
+            --primary-color: #ff9a9e; /* 柔和粉紅 */
+            --secondary-color: #a1c4fd; /* 寶寶藍 */
+            --accent-color: #fbc2eb;
+            --bg-color: #fff5f5; /* 暖白底色 */
+            --card-bg: #ffffff;
+            --text-color: #555555;
+        }
+
+        body {
+            font-family: 'Nunito', 'Microsoft JhengHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            background-image: radial-gradient(#ffe4e1 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+
+        /* 頂部導航欄 */
+        header {
+            background: linear-gradient(120deg, #ff9a9e 0%, #fecfef 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.3);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lang-selector {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .lang-selector select {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            outline: none;
+        }
+        .lang-selector select option {
+            color: #555;
+        }
+
+        /* 頁面容器 */
+        .container {
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 25px;
+            background: var(--card-bg);
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            min-height: 400px;
+            border: 3px solid #fff0f5;
+        }
+
+        /* 隱藏與顯示區塊 */
+        .page { display: none; }
+        .page.active {
+            display: block;
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* 可愛按鈕樣式 */
+        button {
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.6);
+        }
+
+        .btn-blue {
+            background: linear-gradient(to right, #84fab0, #8fd3f4);
+            box-shadow: 0 4px 15px rgba(132, 250, 176, 0.4);
+        }
+        .btn-blue:hover {
+            box-shadow: 0 6px 20px rgba(132, 250, 176, 0.6);
+        }
+
+        /* 表單元素 */
+        h2 { text-align: center; color: var(--primary-color); font-size: 1.4rem; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #666; }
+        
+        input[type="number"], input[type="date"], select, input[type="text"] {
+            width: 100%; padding: 12px; border: 2px solid #ffe4e1;
+            border-radius: 15px; box-sizing: border-box; font-size: 1rem;
+            outline: none; transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--primary-color); }
+
+        .checkbox-group, .radio-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .checkbox-item, .radio-item {
+            background: #fffafa; border: 2px solid #ffe4e1; padding: 12px;
+            border-radius: 15px; display: flex; align-items: center; cursor: pointer;
+            transition: 0.3s; font-size: 0.9rem; font-weight: bold;
+        }
+        .checkbox-item:hover, .radio-item:hover { background: #ffe4e1; }
+        .checkbox-item input, .radio-item input { margin-right: 8px; accent-color: var(--primary-color); }
+
+        /* 可愛 SVG 澳門地圖區塊 */
+        .map-container {
+            text-align: center;
+            background: #e0f7fa;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+            border: 3px dashed #81d4fa;
+        }
+
+        .map-svg { width: 100%; max-height: 280px; }
+        
+        .map-pin {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .map-pin:hover { transform: scale(1.15) translateY(-5px); }
+
+        .weather-info {
+            background: #fff9c4; padding: 12px; border-radius: 15px;
+            margin-top: 10px; font-size: 0.95rem; display: none;
+            border: 2px dashed #fbc02d; text-align: center; font-weight: bold;
+            color: #f57f17; animation: bounceIn 0.3s ease;
+        }
+
+        /* 標籤提示 */
+        .cute-badge {
+            display: inline-flex; align-items: center; background-color: #e8f5e9;
+            color: #2e7d32; padding: 4px 10px; border-radius: 12px;
+            font-size: 0.75rem; margin-top: 5px; font-weight: bold;
+        }
+        .cute-badge.love { background-color: #fce4ec; color: #c2185b; }
+
+        /* 彈窗樣式 */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: white; padding: 25px; border-radius: 25px; width: 90%; max-width: 450px;
+            max-height: 85%; overflow-y: auto; border: 4px solid #fff0f5; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .close-btn { float: right; cursor: pointer; font-size: 1.5rem; color: #ccc; }
+        .close-btn:hover { color: #ff9a9e; }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部導航欄 -->
+    <header>
+        <div class="logo"><i class="fa-solid fa-heart-pulse"></i> 健康旅行有我在</div>
+        <div class="lang-selector">
+            <i class="fa-solid fa-earth-asia"></i>
+            <select id="langSelect">
+                <option value="zh-TW" selected>繁中</option>
+                <option value="zh-CN">简中</option>
+                <option value="en">EN</option>
+                <option value="ko">KR</option>
+                <option value="ja">JP</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 第 1 頁：首頁 -->
+        <div id="page1" class="page active">
+            <h1 style="text-align: center; color: var(--primary-color);">✈️ 準備出發囉！</h1>
+            <p style="text-align: center; color: #888;">為你量身打造最貼心、最可愛的旅行計畫 💕</p>
+            <div style="text-align: center; margin: 30px 0;">
+                <img src="https://cdn-icons-png.flaticon.com/512/2017/2017163.png" alt="Travel Icon" style="width: 120px; animation: bounceIn 1s infinite alternate;">
+            </div>
+            <button onclick="nextPage(2)">👉 點我開始</button>
+        </div>
+
+        <!-- 第 2 頁：基本資料 -->
+        <div id="page2" class="page">
+            <h2>📝 認識一下你 (1/2)</h2>
+            <div class="form-group">
+                <label>你的年齡是？</label>
+                <input type="number" id="age" placeholder="輸入數字，例如：25">
+            </div>
+            <div class="form-group">
+                <label>你的性別？</label>
+                <div class="radio-group">
+                    <label class="radio-item"><input type="radio" name="gender" value="male" onclick="togglePeriod(false)"> 👦 男生</label>
+                    <label class="radio-item"><input type="radio" name="gender" value="female" onclick="togglePeriod(true)"> 👧 女生</label>
+                </div>
+            </div>
+            <div class="form-group" id="periodQuestion" style="display: none;">
+                <label>親愛的，最近有生理期不舒服嗎？🌸</label>
+                <div class="radio-group">
+                    <label class="radio-item"><input type="radio" name="period" value="yes"> 有一點 (幫你安排輕鬆點)</label>
+                    <label class="radio-item"><input type="radio" name="period" value="no"> 精神很好！</label>
+                </div>
+            </div>
+            <button onclick="nextPage(3)">下一步 🐾</button>
+        </div>
+
+        <!-- 第 3 頁：健康狀態 -->
+        <div id="page3" class="page">
+            <h2>🏥 貼心小調查 (2/2)</h2>
+            <div class="form-group">
+                <label>需要特別照顧的地方嗎？(慢性病/特殊狀況)</label>
+                <div class="radio-group">
+                    <label class="radio-item"><input type="radio" name="hasChronic" value="yes" onclick="toggleChronic(true)"> 有的 🙋‍♀️</label>
+                    <label class="radio-item"><input type="radio" name="hasChronic" value="no" onclick="toggleChronic(false)"> 頭好壯壯 🏃‍♂️</label>
+                </div>
+            </div>
+            <div class="form-group" id="chronicCategories" style="display: none;">
+                <label>請告訴我們，幫你避開太累的行程：</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" name="chronic" value="cardio"> ❤️ 心臟血管</label>
+                    <label class="checkbox-item"><input type="checkbox" name="chronic" value="diabetes"> 🍬 血糖控制</label>
+                    <label class="checkbox-item"><input type="checkbox" name="chronic" value="mobility"> 🦽 行動不便 <span class="cute-badge love">友善設施</span></label>
+                    <label class="checkbox-item"><input type="checkbox" name="chronic" value="respiratory"> 🫁 呼吸氣喘</label>
+                </div>
+            </div>
+            <button onclick="nextPage(4)">出發看地圖！ 🗺️</button>
+        </div>
+
+        <!-- 第 4 頁：澳門地圖主頁 -->
+        <div id="page4" class="page">
+            <h2>🇲🇴 澳門探索地圖</h2>
+            <p style="text-align: center; font-size: 0.9rem; color:#777;">點擊地圖上的小圖釘 📍 看天氣！</p>
+            
+            <!-- 可愛風 SVG 澳門地圖 -->
+            <div class="map-container">
+                <svg viewBox="0 0 300 350" class="map-svg" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 背景水波紋 -->
+                    <circle cx="50" cy="50" r="20" fill="#b3e5fc" opacity="0.5"/>
+                    <circle cx="250" cy="150" r="30" fill="#b3e5fc" opacity="0.5"/>
+                    <circle cx="60" cy="280" r="25" fill="#b3e5fc" opacity="0.5"/>
+
+                    <!-- 澳門半島 -->
+                    <path d="M120 40 C 140 20, 180 30, 170 70 C 160 110, 130 110, 110 80 Z" fill="#ffb7b2" />
+                    <!-- 跨海大橋 (線條) -->
+                    <path d="M140 100 L 150 160" stroke="#90caf9" stroke-width="4" stroke-dasharray="5,5" />
+                    <path d="M120 95 L 110 160" stroke="#90caf9" stroke-width="4" stroke-dasharray="5,5" />
+                    <!-- 氹仔與路環 (相連) -->
+                    <path d="M90 160 C 180 140, 220 180, 190 220 C 180 250, 200 300, 150 320 C 100 330, 70 280, 90 230 C 70 200, 50 180, 90 160 Z" fill="#b2dfdb" />
+                    
+                    <!-- 區域文字 -->
+                    <text x="125" y="75" font-size="14" fill="#d32f2f" font-weight="bold">澳門半島</text>
+                    <text x="135" y="195" font-size="14" fill="#00796b" font-weight="bold">氹仔</text>
+                    <text x="125" y="295" font-size="14" fill="#00796b" font-weight="bold">路環</text>
+
+                    <!-- 互動地標 📍 -->
+                    <g class="map-pin" onclick="showWeather('澳門半島', '26°C', '舒適微風 🍃')">
+                        <circle cx="140" cy="45" r="12" fill="white" stroke="#ff5252" stroke-width="3"/>
+                        <text x="133" y="50" font-size="12">📍</text>
+                    </g>
+                    <g class="map-pin" onclick="showWeather('氹仔', '25°C', '陽光明媚 ☀️')">
+                        <circle cx="150" cy="165" r="12" fill="white" stroke="#ffa000" stroke-width="3"/>
+                        <text x="143" y="170" font-size="12">📍</text>
+                    </g>
+                    <g class="map-pin" onclick="showWeather('路環', '24°C', '清涼舒爽 🌳')">
+                        <circle cx="140" cy="265" r="12" fill="white" stroke="#388e3c" stroke-width="3"/>
+                        <text x="133" y="270" font-size="12">📍</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- 天氣顯示 -->
+            <div id="weatherDisplay" class="weather-info"></div>
+
+            <button onclick="openModal('routeModal')">✨ 一鍵生成專屬路線</button>
+            <button onclick="openModal('flightModal')" class="btn-blue">✈️ 搜尋綠色機票</button>
+        </div>
+    </div>
+
+    <!-- 彈窗 1：生成路線 -->
+    <div id="routeModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('routeModal')">&times;</span>
+            <h3 style="color:var(--primary-color);">📅 行程小願望</h3>
+            
+            <div class="form-group">
+                <label>想哪一天去玩？</label>
+                <input type="date" id="travelDate">
+            </div>
+            <div class="form-group">
+                <label>和誰一起去？ (可複選)</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox"> 🧍‍♀️ 自己去</label>
+                    <label class="checkbox-item"><input type="checkbox"> 👨‍👩‍👧 帶家人</label>
+                    <label class="checkbox-item"><input type="checkbox"> 👯‍♀️ 好朋友</label>
+                    <label class="checkbox-item"><input type="checkbox"> 🦽 輪椅/嬰兒車同行</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>想要的步調？</label>
+                <select id="intensity">
+                    <option>🐢 慢活休閒 (平緩好走、多休息)</option>
+                    <option>🚶‍♂️ 標準觀光</option>
+                    <option>🔥 充實打卡 (一直走！)</option>
+                </select>
+            </div>
+            <button onclick="generateRoute()">幫我排行程！🪄</button>
+            <div id="routeResult" style="margin-top: 15px; display: none; padding: 15px; background: #fff5f8; border-radius: 15px; border: 2px dashed #ffb6c1;"></div>
+        </div>
+    </div>
+
+    <!-- 彈窗 2：機票 -->
+    <div id="flightModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('flightModal')">&times;</span>
+            <h3 style="color:#0288d1;">✈️ 尋找最棒的航班</h3>
+            
+            <div class="form-group">
+                <label>從哪裡出發？</label>
+                <input type="text" placeholder="例如：台北, 高雄">
+            </div>
+            <div class="form-group">
+                <label>目的地</label>
+                <input type="text" value="澳門 (MFM)" readonly>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-item" style="background: #e8f5e9; border-color: #81c784;">
+                    <input type="checkbox" id="greenFlight" checked> 
+                    <strong>🍃 優先尋找「環保減碳航班」</strong>
+                </label>
+            </div>
+            <button onclick="searchFlights()" class="btn-blue">搜出好價錢！🔍</button>
+            <div id="flightResult" style="margin-top: 15px; display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        function nextPage(n) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + n).classList.add('active');
+        }
+        function togglePeriod(show) { document.getElementById('periodQuestion').style.display = show ? 'block' : 'none'; }
+        function toggleChronic(show) { document.getElementById('chronicCategories').style.display = show ? 'block' : 'none'; }
+        
+        function showWeather(region, temp, desc) {
+            const d = document.getElementById('weatherDisplay');
+            d.style.display = 'block';
+            d.innerHTML = `🌤️ <strong>${region}</strong> 目前：${temp} | ${desc}<br><small style="color:#888;">已為您將天氣因素加入行程考量囉！</small>`;
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function generateRoute() {
+            const res = document.getElementById('routeResult');
+            res.style.display = 'block';
+            res.innerHTML = `
+                <h4 style="margin-top:0; color:var(--primary-color);">🎉 專屬行程出爐啦！</h4>
+                <p><strong>📍 建議路線：</strong><br>大三巴牌坊 🚶‍♀️ 議事亭前地 🚌 氹仔官也街</p>
+                <p style="font-size:0.9rem; color:#d81b60;">💖 <strong>貼心設計：</strong> 本路線全程配有無障礙坡道與友善電梯，推車或輪椅也能輕鬆暢遊！</p>
+                <p style="font-size:0.9rem; color:#2e7d32;">🍃 <strong>綠色旅行：</strong> 建議區間使用步行，一起愛地球，減少碳排放！</p>
+            `;
+        }
+
+        function searchFlights() {
+            const isGreen = document.getElementById('greenFlight').checked;
+            const res = document.getElementById('flightResult');
+            res.style.display = 'block';
+
+            let html = '';
+            if(isGreen) {
+                html = `
+                    <div style="border: 2px solid #a5d6a7; padding:12px; margin-bottom:10px; border-radius:15px; background:#f1f8e9;">
+                        <strong>🍃 環保航空 A (低碳機型)</strong><br>💰 TWD 6,500<br><small style="color:#388e3c;">減少 20% 碳排，一起愛護地球！</small>
+                    </div>
+                    <div style="border: 2px solid #eee; padding:12px; border-radius:15px;">
+                        <strong>一般航空 B</strong><br>💰 TWD 6,000<br><small style="color:#999;">標準航班</small>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div style="border: 2px solid #eee; padding:12px; margin-bottom:10px; border-radius:15px;">
+                        <strong>一般航空 B</strong><br>💰 TWD 6,000<br><small style="color:#999;">標準航班</small>
+                    </div>
+                    <div style="border: 2px solid #eee; padding:12px; border-radius:15px;">
+                        <strong>廉價快線 C</strong><br>💰 TWD 5,200<br><small style="color:#999;">不含托運行李</small>
+                    </div>
+                `;
+            }
+            res.innerHTML = `<h4 style="color:#0288d1; margin-top:0;">✈️ 航班比價結果：</h4>` + html;
+        }
+    </script>
+</body>
+</html>
